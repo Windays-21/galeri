@@ -5,58 +5,134 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Galeri Foto</title>
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f5f6fa; --ink:#151922; --muted:#646c7b; --line:#e3e6ee; --accent:#4c58e6; --live:#14a374; --tile:#eceef4; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0e1116; --ink:#eef1f6; --muted:#8b93a3; --line:#222833; --accent:#7380ff; --live:#3cc99a; --tile:#171b22; }
-  }
+  /* ---------- Tema (dipilih dari aplikasi) ---------- */
+  body { --bg:#faf9f6; --ink:#222; --muted:#8b8b8b; --line:#e8e6e1; --tile:#efede8;
+         --hfont:"Cormorant Garamond", Georgia, serif; --bfont:"Jost", -apple-system, sans-serif;
+         --htrans:none; --hspace:0; --hweight:400; }
+  body.t-noir  { --bg:#111112; --ink:#ededed; --muted:#8e8e93; --line:#222224; --tile:#1b1b1d; }
+  body.t-sage  { --bg:#eef2ec; --ink:#2f3a2f; --muted:#7c8a7a; --line:#dbe2d8; --tile:#e3e9e0; }
+  body.t-blush { --bg:#f8eeec; --ink:#3a2a2a; --muted:#9a8584; --line:#ecdcd9; --tile:#f0e2df; }
+  body.t-ocean { --bg:#edf3f6; --ink:#1f2e3a; --muted:#768896; --line:#d8e3ea; --tile:#e1eaf0; }
+  body.t-stone { --bg:#e9e8e4; --ink:#2b2b2b; --muted:#85837e; --line:#d7d5cf; --tile:#dfddd8;
+                 --hfont:"Montserrat", -apple-system, sans-serif; --htrans:uppercase; --hspace:.18em; --hweight:500; }
+
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--ink); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
-  header { padding:28px 18px 14px; text-align:center; }
-  .kicker { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); font-weight:600; }
-  h1 { font-family: Georgia, "Times New Roman", serif; font-weight:400; font-size:28px; line-height:1.2; margin-top:8px; }
-  .meta { margin-top:8px; font-size:13px; color:var(--muted); }
-  .live { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--live); margin-right:6px; vertical-align:1px; animation:pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity:.3; } }
-  main { padding:6px 6px 40px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px; max-width:1100px; margin:0 auto; }
-  @media (min-width:700px) { main { grid-template-columns:repeat(3,1fr); } }
-  @media (min-width:1000px) { main { grid-template-columns:repeat(4,1fr); } }
-  .tile { position:relative; aspect-ratio:3/4; background:var(--tile); overflow:hidden; border-radius:10px; cursor:pointer; }
-  .tile img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .5s; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--bfont); font-weight:300; -webkit-font-smoothing:antialiased; transition:background .3s; }
+  h1, .htitle { font-family:var(--hfont); font-weight:var(--hweight); text-transform:var(--htrans); letter-spacing:var(--hspace); }
+
+  /* ---------- Sampul ---------- */
+  .cover { position:relative; display:none; }
+  .cover.show { display:block; }
+  .cover img { display:block; width:100%; object-fit:cover; opacity:0; transition:opacity 1.2s ease; }
+  .cover img.ok { opacity:1; }
+  .cover .txt { text-align:center; }
+  .cover h1 { font-size:clamp(34px, 9vw, 64px); line-height:1.08; }
+  .cover .sub { margin-top:12px; font-size:12px; letter-spacing:.24em; text-transform:uppercase; }
+  .cover .go { display:inline-block; margin-top:26px; padding:12px 26px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; text-decoration:none; border:1px solid currentColor; color:inherit; }
+
+  /* Penuh: foto satu layar, tulisan di tengah */
+  .cover.full img { height:100svh; }
+  .cover.full::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.42)); }
+  .cover.full .txt { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fff; padding:24px; }
+  /* Kiri: foto satu layar, tulisan kiri bawah */
+  .cover.left img { height:100svh; }
+  .cover.left::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.55)); }
+  .cover.left .txt { position:absolute; left:0; right:0; bottom:0; z-index:1; text-align:left; color:#fff; padding:28px 24px 44px; }
+  /* Bingkai: foto dengan ruang kosong, tulisan di bawah */
+  .cover.frame { padding:22px 22px 0; }
+  .cover.frame img { height:64svh; }
+  .cover.frame .txt { padding:34px 20px 10px; }
+  .cover.frame .go { border-color:var(--line); }
+
+  /* Tanpa sampul */
+  .plainhead { text-align:center; padding:48px 20px 8px; }
+  .plainhead h1 { font-size:clamp(30px, 8vw, 52px); }
+  .plainhead .sub { margin-top:10px; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--muted); }
+
+  /* ---------- Bilah judul ---------- */
+  .bar { position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px;
+         padding:14px 18px; background:var(--bg); border-bottom:1px solid var(--line); }
+  .bar .htitle { font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.t-stone .bar .htitle { font-size:13px; }
+  .bar .meta { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .live { display:inline-block; width:6px; height:6px; border-radius:50%; background:#3cb371; margin-right:6px; vertical-align:1px; animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+
+  .desc { max-width:620px; margin:30px auto 4px; padding:0 22px; text-align:center; font-size:15px; line-height:1.75; color:var(--muted); white-space:pre-line; }
+
+  /* ---------- Foto ---------- */
+  .gallery { max-width:1400px; margin:0 auto; padding:18px 10px 60px; }
+  .masonry { display:flex; gap:10px; align-items:flex-start; }
+  .masonry .col { flex:1; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; }
+  @media (min-width:700px) { .grid { grid-template-columns:repeat(3, 1fr); } }
+  @media (min-width:1100px) { .grid { grid-template-columns:repeat(4, 1fr); } }
+  .tile { position:relative; overflow:hidden; background:var(--tile); cursor:zoom-in; }
+  .grid .tile { aspect-ratio:1/1; }
+  .tile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .7s ease, transform .6s ease; }
   .tile img.ok { opacity:1; }
-  .tile .wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); }
-  .tile.new { animation:pop .6s ease-out; }
-  @keyframes pop { from { transform:scale(.94); opacity:0; } to { transform:none; opacity:1; } }
-  .empty { grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--muted); font-size:14px; line-height:1.6; }
-  .viewer { position:fixed; inset:0; background:rgba(10,12,16,.96); display:none; flex-direction:column; z-index:10; }
-  .viewer.open { display:flex; }
-  .viewer .imgwrap { flex:1; display:flex; align-items:center; justify-content:center; padding:12px; min-height:0; }
-  .viewer img { max-width:100%; max-height:100%; object-fit:contain; }
-  .viewer .bar { display:flex; gap:10px; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); justify-content:center; }
-  .btn { appearance:none; border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; font-size:15px; padding:12px 18px; border-radius:999px; text-decoration:none; }
-  .btn.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .note { text-align:center; color:rgba(255,255,255,.55); font-size:12px; padding-bottom:6px; }
-  footer { text-align:center; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); padding:0 0 30px; }
-  .error { grid-column:1/-1; text-align:center; padding:40px 20px; color:#9a4a3a; font-size:14px; }
+  @media (hover:hover) { .tile:hover img.ok { transform:scale(1.025); } }
+  .tile.new { animation:rise .8s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  .empty, .error { text-align:center; padding:70px 20px; color:var(--muted); font-size:15px; line-height:1.7; }
+
+  /* ---------- Penampil foto ---------- */
+  .lb { position:fixed; inset:0; z-index:20; display:none; flex-direction:column; background:var(--bg); }
+  .lb.open { display:flex; animation:fade .25s ease; }
+  @keyframes fade { from { opacity:0; } }
+  .lb .top { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; font-size:13px; color:var(--muted); }
+  .lb .top button { color:var(--ink); background:none; border:none; font:inherit; font-size:14px; cursor:pointer; padding:6px 4px; }
+  .lb .stage { flex:1; display:flex; align-items:center; justify-content:center; min-height:0; padding:0 8px; touch-action:pan-y; position:relative; }
+  .lb .stage img { max-width:100%; max-height:100%; object-fit:contain; transition:opacity .25s; }
+  .lb .nav { position:absolute; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--ink); font-size:34px; padding:16px; cursor:pointer; opacity:.6; }
+  .lb .prev { left:0; } .lb .next { right:0; }
+  @media (hover:none) { .lb .nav { display:none; } }
+  .lb .bottom { padding:12px 16px calc(16px + env(safe-area-inset-bottom)); display:flex; justify-content:center; }
+  .lb .dl { display:inline-block; padding:12px 26px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; text-decoration:none; color:var(--bg); background:var(--ink); }
+  .lb .tip { text-align:center; font-size:11px; color:var(--muted); padding-bottom:4px; }
+
+  footer { text-align:center; padding:10px 0 40px; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
 </style>
 </head>
 <body>
-<header>
-  <div class="kicker">Galeri Foto</div>
-  <h1 id="title">Memuat…</h1>
-  <div class="meta"><span class="live"></span><span id="count">Foto baru muncul otomatis di paling atas</span></div>
+
+<section class="cover" id="cover">
+  <img id="coverImg" alt="">
+  <div class="txt">
+    <h1 id="cTitle"></h1>
+    <div class="sub" id="cSub"></div>
+    <a class="go" href="#galeri">Lihat Foto</a>
+  </div>
+</section>
+
+<header class="plainhead" id="plain">
+  <h1 id="pTitle">Memuat…</h1>
+  <div class="sub" id="pSub"></div>
 </header>
-<main id="grid"></main>
+
+<div class="bar" id="galeri">
+  <div class="htitle" id="bTitle">Galeri</div>
+  <div class="meta"><span class="live"></span><span id="count">memuat…</span></div>
+</div>
+
+<p class="desc" id="desc" hidden></p>
+<section class="gallery"><div id="photos"></div></section>
 <footer>Moment To Go</footer>
 
-<div class="viewer" id="viewer">
-  <div class="imgwrap"><img id="big" alt=""></div>
-  <div class="note">Kalau tombol download tidak jalan: tekan lama foto → Simpan gambar</div>
-  <div class="bar">
-    <button class="btn" id="close">Tutup</button>
-    <a class="btn primary" id="dl" href="#" target="_blank" rel="noopener">Download</a>
+<div class="lb" id="lb">
+  <div class="top"><span id="lbCount"></span><button id="lbClose">Tutup ✕</button></div>
+  <div class="stage" id="stage">
+    <button class="nav prev" id="prev">‹</button>
+    <img id="lbImg" alt="">
+    <button class="nav next" id="next">›</button>
   </div>
+  <div class="tip">Kalau download tidak jalan: tekan lama foto → Simpan gambar</div>
+  <div class="bottom"><a class="dl" id="lbDl" href="#" target="_blank" rel="noopener">Download</a></div>
 </div>
 
 <script>
@@ -64,19 +140,17 @@
 const API_KEY = "AIzaSyAXXLCM_auecHqyb16Jqmcv9nwN2Wh0pyk";
 const REFRESH_MS = 8000;
 
-const params = new URLSearchParams(location.search);
-const folder = (params.get("e") || "").replace(/[^A-Za-z0-9_-]/g, "");
-const grid = document.getElementById("grid");
-const shown = new Map(); // id -> element
+const folder = (new URLSearchParams(location.search).get("e") || "").replace(/[^A-Za-z0-9_-]/g, "");
+const $ = id => document.getElementById(id);
+const box = $("photos");
+let settings = {};
+let files = [];
+const tiles = new Map();
 let first = true;
+let layoutKey = "";
 
-const thumb = id => `https://drive.google.com/thumbnail?id=${id}&sz=w700`;
-const large = id => `https://drive.google.com/thumbnail?id=${id}&sz=w2000`;
+const thumb = (id, w) => `https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
 const download = id => `https://drive.google.com/uc?export=download&id=${id}`;
-
-function showError(msg) {
-  grid.innerHTML = `<div class="error">${msg}</div>`;
-}
 
 async function api(path) {
   const r = await fetch(`https://www.googleapis.com/drive/v3/${path}${path.includes("?") ? "&" : "?"}key=${API_KEY}`);
@@ -84,72 +158,131 @@ async function api(path) {
   return r.json();
 }
 
+function applySettings(name, raw) {
+  try { settings = raw ? JSON.parse(raw) : {}; } catch (e) { settings = {}; }
+  const title = settings.title || name || "Galeri Foto";
+  const sub = [settings.date, settings.location].filter(Boolean).join("  ·  ");
+  document.title = title;
+  document.body.className = "t-" + (settings.theme || "ivory");
+  $("bTitle").textContent = title;
+  if (settings.desc) { $("desc").textContent = settings.desc; $("desc").hidden = false; } else { $("desc").hidden = true; }
+
+  if (settings.cover) {
+    $("cover").className = "cover show " + (settings.layout || "full");
+    $("cTitle").textContent = title;
+    $("cSub").textContent = sub;
+    const img = $("coverImg");
+    const src = thumb(settings.cover, 2400);
+    if (img.dataset.src !== src) { img.classList.remove("ok"); img.onload = () => img.classList.add("ok"); img.src = src; img.dataset.src = src; }
+    $("plain").style.display = "none";
+  } else {
+    $("cover").className = "cover";
+    $("plain").style.display = "";
+    $("pTitle").textContent = title;
+    $("pSub").textContent = sub;
+  }
+}
+
+function ratio(f) {
+  const m = f.imageMediaMetadata || {};
+  let w = m.width || 3, h = m.height || 2;
+  if (m.rotation === 1 || m.rotation === 3) [w, h] = [h, w];
+  return h / w;
+}
+
 function loadImg(img, id, tries) {
-  img.onload = () => { img.classList.add("ok"); img.previousSibling && img.previousSibling.remove(); };
-  img.onerror = () => {
-    // Google kadang butuh beberapa detik untuk menyiapkan thumbnail foto baru
-    if (tries < 15) setTimeout(() => loadImg(img, id, tries + 1), 4000);
-  };
-  img.src = thumb(id) + (tries ? `&r=${tries}` : "");
+  img.onload = () => img.classList.add("ok");
+  img.onerror = () => { if (tries < 15) setTimeout(() => loadImg(img, id, tries + 1), 4000); };
+  img.src = thumb(id, 900) + (tries ? `&r=${tries}` : "");
 }
 
 function makeTile(f, isNew) {
-  const div = document.createElement("div");
-  div.className = "tile" + (isNew ? " new" : "");
-  const wait = document.createElement("div");
-  wait.className = "wait";
-  wait.textContent = "memproses…";
+  const t = document.createElement("div");
+  t.className = "tile" + (isNew ? " new" : "");
   const img = document.createElement("img");
-  img.alt = f.name;
+  img.alt = "";
   img.loading = "lazy";
-  div.append(wait, img);
+  t.appendChild(img);
   loadImg(img, f.id, 0);
-  div.onclick = () => openViewer(f);
-  return div;
+  t.onclick = () => openLb(files.findIndex(x => x.id === f.id));
+  return t;
 }
 
-function openViewer(f) {
-  document.getElementById("big").src = large(f.id);
-  document.getElementById("dl").href = download(f.id);
-  document.getElementById("viewer").classList.add("open");
+function columnsCount() { return innerWidth >= 1100 ? 4 : innerWidth >= 700 ? 3 : 2; }
+
+function render() {
+  const grid = (settings.grid || "masonry") === "grid";
+  files.forEach(f => {
+    let t = tiles.get(f.id);
+    if (!t) { t = makeTile(f, !first); tiles.set(f.id, t); }
+    t.style.paddingTop = grid ? "" : (ratio(f) * 100) + "%";
+  });
+  for (const [id, t] of tiles) if (!files.some(f => f.id === id)) { t.remove(); tiles.delete(id); }
+
+  const key = (grid ? "g" : "m" + columnsCount()) + ":" + files.map(f => f.id).join(",");
+  if (key === layoutKey) return;
+  layoutKey = key;
+  box.innerHTML = "";
+  if (grid) {
+    box.className = "grid";
+    files.forEach(f => box.appendChild(tiles.get(f.id)));
+  } else {
+    // Masonry: tiap foto masuk ke kolom terpendek, urutan tetap terbaru → terlama
+    box.className = "masonry";
+    const n = columnsCount();
+    const cols = [], heights = [];
+    for (let i = 0; i < n; i++) { const c = document.createElement("div"); c.className = "col"; box.appendChild(c); cols.push(c); heights.push(0); }
+    files.forEach(f => {
+      const k = heights.indexOf(Math.min(...heights));
+      cols[k].appendChild(tiles.get(f.id));
+      heights[k] += ratio(f) + 0.04;
+    });
+  }
 }
-document.getElementById("close").onclick = () => document.getElementById("viewer").classList.remove("open");
 
 async function refresh() {
   try {
-    const q = encodeURIComponent(`'${folder}' in parents and trashed=false and mimeType contains 'image/'`);
-    const data = await api(`files?q=${q}&orderBy=createdTime desc&pageSize=1000&fields=files(id,name,createdTime)`);
-    const files = data.files || [];
-    if (!files.length) {
-      if (!shown.size) grid.innerHTML = `<div class="empty">Belum ada foto.<br>Foto akan muncul di sini beberapa detik setelah dijepret.</div>`;
-    } else {
-      if (!shown.size) grid.innerHTML = "";
-      // susun ulang sesuai urutan terbaru → terlama
-      files.forEach((f, i) => {
-        let el = shown.get(f.id);
-        if (!el) { el = makeTile(f, !first); shown.set(f.id, el); }
-        if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
-      });
-      // hapus foto yang sudah dihapus dari Drive
-      const ids = new Set(files.map(f => f.id));
-      for (const [id, el] of shown) if (!ids.has(id)) { el.remove(); shown.delete(id); }
-    }
-    document.getElementById("count").textContent = `${files.length} foto · terbaru di paling atas`;
+    const meta = await api(`files/${folder}?fields=name,description`);
+    applySettings(meta.name, meta.description);
+    const q = encodeURIComponent(`'${folder}' in parents and trashed=false and mimeType contains 'image/' and not name contains '_mtg_'`);
+    const data = await api(`files?q=${q}&orderBy=createdTime desc&pageSize=1000&fields=files(id,name,createdTime,imageMediaMetadata(width,height,rotation))`);
+    files = data.files || [];
+    $("count").textContent = `${files.length} foto · terbaru di atas`;
+    if (!files.length) { box.className = ""; box.innerHTML = `<div class="empty">Belum ada foto.<br>Foto muncul di sini beberapa detik setelah dijepret.</div>`; layoutKey = ""; }
+    else render();
     first = false;
   } catch (e) {
-    if (!shown.size) showError("Galeri belum bisa dibuka. Coba muat ulang halaman sebentar lagi.");
+    if (first) { $("pTitle").textContent = "Galeri Foto"; box.innerHTML = `<div class="error">Galeri belum bisa dibuka.<br>Coba muat ulang halaman sebentar lagi.</div>`; $("count").textContent = ""; }
   }
 }
 
+/* ---------- Penampil foto ---------- */
+let cur = 0;
+function showLb() {
+  const f = files[cur]; if (!f) return;
+  const img = $("lbImg");
+  img.style.opacity = .3;
+  img.onload = () => img.style.opacity = 1;
+  img.src = thumb(f.id, 2000);
+  $("lbDl").href = download(f.id);
+  $("lbCount").textContent = `${cur + 1} / ${files.length}`;
+}
+function openLb(i) { cur = i; $("lb").classList.add("open"); document.body.style.overflow = "hidden"; showLb(); }
+function closeLb() { $("lb").classList.remove("open"); document.body.style.overflow = ""; }
+function step(d) { if (!files.length) return; cur = (cur + d + files.length) % files.length; showLb(); }
+$("lbClose").onclick = closeLb;
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+addEventListener("keydown", e => { if (!$("lb").classList.contains("open")) return; if (e.key === "Escape") closeLb(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+let sx = null;
+$("stage").addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, { passive: true });
+$("stage").addEventListener("touchend", e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+
+let rt;
+addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { layoutKey = ""; if (files.length) render(); }, 200); });
+
 async function init() {
-  if (!folder) { document.getElementById("title").textContent = "Galeri Foto"; showError("Link galeri tidak lengkap. Scan ulang QR-nya ya."); return; }
-  try {
-    const meta = await api(`files/${folder}?fields=name`);
-    document.getElementById("title").textContent = meta.name;
-    document.title = meta.name;
-  } catch (e) {
-    document.getElementById("title").textContent = "Galeri Foto";
-  }
+  if (!folder) { $("pTitle").textContent = "Galeri Foto"; box.innerHTML = `<div class="error">Link galeri tidak lengkap.<br>Scan ulang QR-nya ya.</div>`; $("count").textContent = ""; return; }
   await refresh();
   setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
