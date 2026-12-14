@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galeri Foto</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#faf8f5; --ink:#1f1d1a; --muted:#8a8378; --line:#e8e3db; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--ink); font-family: -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+  header { padding:28px 18px 14px; text-align:center; }
+  .kicker { font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight:400; font-size:28px; line-height:1.2; margin-top:8px; }
+  .meta { margin-top:8px; font-size:13px; color:var(--muted); }
+  .live { display:inline-block; width:7px; height:7px; border-radius:50%; background:#5a9a6a; margin-right:6px; vertical-align:1px; animation:pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  main { padding:6px 6px 40px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px; max-width:1100px; margin:0 auto; }
+  @media (min-width:700px) { main { grid-template-columns:repeat(3,1fr); } }
+  @media (min-width:1000px) { main { grid-template-columns:repeat(4,1fr); } }
+  .tile { position:relative; aspect-ratio:3/4; background:var(--line); overflow:hidden; border-radius:4px; cursor:pointer; }
+  .tile img { width:100%; height:100%; object-fit:cover; display:block; opacity:0; transition:opacity .5s; }
+  .tile img.ok { opacity:1; }
+  .tile .wait { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--muted); }
+  .tile.new { animation:pop .6s ease-out; }
+  @keyframes pop { from { transform:scale(.94); opacity:0; } to { transform:none; opacity:1; } }
+  .empty { grid-column:1/-1; text-align:center; padding:60px 20px; color:var(--muted); font-size:14px; line-height:1.6; }
+  .viewer { position:fixed; inset:0; background:rgba(15,14,12,.96); display:none; flex-direction:column; z-index:10; }
+  .viewer.open { display:flex; }
+  .viewer .imgwrap { flex:1; display:flex; align-items:center; justify-content:center; padding:12px; min-height:0; }
+  .viewer img { max-width:100%; max-height:100%; object-fit:contain; }
+  .viewer .bar { display:flex; gap:10px; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); justify-content:center; }
+  .btn { appearance:none; border:1px solid rgba(255,255,255,.35); background:transparent; color:#fff; font-size:15px; padding:12px 18px; border-radius:999px; text-decoration:none; }
+  .btn.primary { background:#fff; color:#111; border-color:#fff; }
+  .note { text-align:center; color:rgba(255,255,255,.55); font-size:12px; padding-bottom:6px; }
+  footer { text-align:center; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); padding:0 0 30px; }
+  .error { grid-column:1/-1; text-align:center; padding:40px 20px; color:#9a4a3a; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Galeri Foto</div>
+  <h1 id="title">Memuat…</h1>
+  <div class="meta"><span class="live"></span><span id="count">Foto baru muncul otomatis di paling atas</span></div>
+</header>
+<main id="grid"></main>
+<footer>Moment To Go</footer>
+
+<div class="viewer" id="viewer">
+  <div class="imgwrap"><img id="big" alt=""></div>
+  <div class="note">Kalau tombol download tidak jalan: tekan lama foto → Simpan gambar</div>
+  <div class="bar">
+    <button class="btn" id="close">Tutup</button>
+    <a class="btn primary" id="dl" href="#" target="_blank" rel="noopener">Download</a>
+  </div>
+</div>
+
+<script>
+// Kunci API publik, dibatasi hanya untuk Google Drive API dan hanya dari situs ini.
+const API_KEY = "AIzaSyAXXLCM_auecHqyb16Jqmcv9nwN2Wh0pyk";
+const REFRESH_MS = 8000;
+
+const params = new URLSearchParams(location.search);
+const folder = (params.get("e") || "").replace(/[^A-Za-z0-9_-]/g, "");
+const grid = document.getElementById("grid");
+const shown = new Map(); // id -> element
+let first = true;
+
+const thumb = id => `https://drive.google.com/thumbnail?id=${id}&sz=w700`;
+const large = id => `https://drive.google.com/thumbnail?id=${id}&sz=w2000`;
+const download = id => `https://drive.google.com/uc?export=download&id=${id}`;
+
+function showError(msg) {
+  grid.innerHTML = `<div class="error">${msg}</div>`;
+}
+
+async function api(path) {
+  const r = await fetch(`https://www.googleapis.com/drive/v3/${path}${path.includes("?") ? "&" : "?"}key=${API_KEY}`);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function loadImg(img, id, tries) {
+  img.onload = () => { img.classList.add("ok"); img.previousSibling && img.previousSibling.remove(); };
+  img.onerror = () => {
+    // Google kadang butuh beberapa detik untuk menyiapkan thumbnail foto baru
+    if (tries < 15) setTimeout(() => loadImg(img, id, tries + 1), 4000);
+  };
+  img.src = thumb(id) + (tries ? `&r=${tries}` : "");
+}
+
+function makeTile(f, isNew) {
+  const div = document.createElement("div");
+  div.className = "tile" + (isNew ? " new" : "");
+  const wait = document.createElement("div");
+  wait.className = "wait";
+  wait.textContent = "memproses…";
+  const img = document.createElement("img");
+  img.alt = f.name;
+  img.loading = "lazy";
+  div.append(wait, img);
+  loadImg(img, f.id, 0);
+  div.onclick = () => openViewer(f);
+  return div;
+}
+
+function openViewer(f) {
+  document.getElementById("big").src = large(f.id);
+  document.getElementById("dl").href = download(f.id);
+  document.getElementById("viewer").classList.add("open");
+}
+document.getElementById("close").onclick = () => document.getElementById("viewer").classList.remove("open");
+
+async function refresh() {
+  try {
+    const q = encodeURIComponent(`'${folder}' in parents and trashed=false and mimeType contains 'image/'`);
+    const data = await api(`files?q=${q}&orderBy=createdTime desc&pageSize=1000&fields=files(id,name,createdTime)`);
+    const files = data.files || [];
+    if (!files.length) {
+      if (!shown.size) grid.innerHTML = `<div class="empty">Belum ada foto.<br>Foto akan muncul di sini beberapa detik setelah dijepret.</div>`;
+    } else {
+      if (!shown.size) grid.innerHTML = "";
+      // susun ulang sesuai urutan terbaru → terlama
+      files.forEach((f, i) => {
+        let el = shown.get(f.id);
+        if (!el) { el = makeTile(f, !first); shown.set(f.id, el); }
+        if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
+      });
+      // hapus foto yang sudah dihapus dari Drive
+      const ids = new Set(files.map(f => f.id));
+      for (const [id, el] of shown) if (!ids.has(id)) { el.remove(); shown.delete(id); }
+    }
+    document.getElementById("count").textContent = `${files.length} foto · terbaru di paling atas`;
+    first = false;
+  } catch (e) {
+    if (!shown.size) showError("Galeri belum bisa dibuka. Coba muat ulang halaman sebentar lagi.");
+  }
+}
+
+async function init() {
+  if (!folder) { document.getElementById("title").textContent = "Galeri Foto"; showError("Link galeri tidak lengkap. Scan ulang QR-nya ya."); return; }
+  try {
+    const meta = await api(`files/${folder}?fields=name`);
+    document.getElementById("title").textContent = meta.name;
+    document.title = meta.name;
+  } catch (e) {
+    document.getElementById("title").textContent = "Galeri Foto";
+  }
+  await refresh();
+  setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+}
+init();
+</script>
+</body>
+</html>
