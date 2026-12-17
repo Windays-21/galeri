@@ -329,16 +329,18 @@
 
   const st = { mode: "polaroid", tpl: "hero3", size: "feed", sel: [], busy: false };
   const maxSel = () => st.mode === "polaroid" ? 1 : st.mode === "video" ? 12 : TEMPLATES[st.tpl].n;
+  // Pilihan disimpan semua (maks 12); yang dipakai hanya sebanyak kebutuhan mode/template
+  const active = () => st.sel.slice(0, maxSel());
 
   function syncUi() {
     M.el.querySelectorAll(".kf-tab").forEach(b => b.classList.toggle("on", b.dataset.m === st.mode));
     M.el.querySelectorAll(".kf-tpl").forEach(b => b.classList.toggle("on", b.dataset.t === st.tpl));
     M.q("#kfTplWrap").style.display = st.mode === "collage" ? "" : "none";
     M.q("#kfDurWrap").style.display = st.mode === "video" ? "" : "none";
-    st.sel = st.sel.slice(0, maxSel());
-    M.q("#kfPickLbl").textContent = `Pilih foto dari galeri (${st.sel.length}/${maxSel()} ${st.mode === "video" ? "frame" : "foto"})`;
+    const act = active();
+    M.q("#kfPickLbl").textContent = `Pilih foto dari galeri (${act.length}/${maxSel()} ${st.mode === "video" ? "frame" : "foto"})`;
     M.el.querySelectorAll(".kf-ph").forEach(p => {
-      const k = st.sel.indexOf(p.dataset.id);
+      const k = act.indexOf(p.dataset.id);
       p.classList.toggle("on", k >= 0);
       p.querySelector("i").textContent = k >= 0 ? k + 1 : "";
     });
@@ -353,11 +355,16 @@
       d.className = "kf-ph"; d.dataset.id = f.id;
       d.innerHTML = `<img loading="lazy" alt="" src="${smallThumb(f.id)}"><i></i>`;
       d.onclick = () => {
+        const act = active();
         const k = st.sel.indexOf(f.id);
-        if (k >= 0) st.sel.splice(k, 1);
-        else if (maxSel() === 1) st.sel = [f.id];
-        else if (st.sel.length < maxSel()) st.sel.push(f.id);
-        else return flash(`Maksimal ${maxSel()} foto untuk pilihan ini.`);
+        if (maxSel() === 1) { if (k >= 0) st.sel.splice(k, 1); st.sel.unshift(f.id); }
+        else if (act.includes(f.id)) st.sel.splice(k, 1);
+        else {
+          if (k >= 0) st.sel.splice(k, 1);
+          if (active().length >= maxSel()) return flash(`Maksimal ${maxSel()} foto. Ketuk foto bernomor untuk membatalkan.`);
+          st.sel.splice(active().length, 0, f.id);
+        }
+        st.sel = st.sel.slice(0, 12);
         syncUi(); preview();
       };
       box.appendChild(d);
@@ -373,20 +380,20 @@
     out.innerHTML = "";
     await ensureFonts();
     try {
-      if (st.mode === "collage") await renderCollage(cv, st.size, st.tpl, st.sel);
-      else await renderPolaroid(cv, st.size, st.sel[0]);
+      if (st.mode === "collage") await renderCollage(cv, st.size, st.tpl, active());
+      else await renderPolaroid(cv, st.size, active()[0]);
     } catch (e) { if (my === pv) flash("Foto belum bisa dimuat. Coba lagi sebentar."); return; }
     if (my !== pv) return;
     const need = maxSel();
     if (st.mode === "video") {
-      flash(st.sel.length ? `${st.sel.length} foto dipilih. Video ±${Math.round(1.8 + st.sel.length * +M.q("#kfDur").value + .8)} detik.` : "Pilih 2–12 foto untuk dijadikan video.");
+      flash(active().length ? `${active().length} foto dipilih. Video ±${Math.round(1.8 + active().length * +M.q("#kfDur").value + .8)} detik.` : "Pilih 2–12 foto untuk dijadikan video.");
       const b = document.createElement("button");
       b.className = "kf-btn kf-primary"; b.textContent = "Buat & Unduh Video HD";
-      b.disabled = st.sel.length < 2;
+      b.disabled = active().length < 2;
       b.onclick = makeVideo;
       out.appendChild(b);
-    } else if (st.sel.length < need) {
-      flash(st.mode === "polaroid" ? "Pilih 1 foto." : `Pilih ${need - st.sel.length} foto lagi.`);
+    } else if (active().length < need) {
+      flash(st.mode === "polaroid" ? "Pilih 1 foto." : `Pilih ${need - active().length} foto lagi.`);
     } else {
       flash("Siap disimpan.");
       const blob = await canvasBlob(cv);
@@ -401,7 +408,7 @@
     M.el.querySelectorAll(".kf-tab,.kf-ph,.kf-select").forEach(x => x.style.pointerEvents = "none");
     try {
       await ensureFonts();
-      const { blob, ext } = await renderVideo(M.q("#kfCanvas"), st.size, st.sel.slice(), +M.q("#kfDur").value, flash);
+      const { blob, ext } = await renderVideo(M.q("#kfCanvas"), st.size, active(), +M.q("#kfDur").value, flash);
       flash(`Video selesai (${(blob.size / 1048576).toFixed(1)} MB).`);
       await deliver(blob, ext, out);
     } catch (e) {
