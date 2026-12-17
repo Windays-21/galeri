@@ -1,9 +1,9 @@
 {
- "version": "0.8.0",
- "versionCode": 15,
- "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.8.0",
+ "version": "0.9.0",
+ "versionCode": 16,
+ "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.0",
  "updated": "17 Des 2026",
- "size": "3.0 MB",
- "notes": "• Gratis 14 hari untuk akun baru, lalu langganan\n• Satu akun bisa dipakai di beberapa HP: event, pengaturan & watermark ikut tersinkron\n• Logo vendor tampil di kolase & galeri tamu",
+ "size": "2.4 MB",
+ "notes": "• Versi resmi dengan tanda tangan baru.\n• PENTING (sekali ini saja): hapus/uninstall Kilasfoto versi lama dulu setelah semua foto ter-upload, lalu install versi ini. Event & pengaturan bisa diambil lagi lewat Ganti Event.",
  "required": false
 }
