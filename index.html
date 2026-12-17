@@ -138,6 +138,9 @@
 </div>
 
 <script>
+if (!new URLSearchParams(location.search).get("e")) location.replace("/home.html");
+</script>
+<script>
 // Kunci API publik, dibatasi hanya untuk Google Drive API dan hanya dari situs ini.
 const API_KEY = "AIzaSyAXXLCM_auecHqyb16Jqmcv9nwN2Wh0pyk";
 const REFRESH_MS = 8000;
