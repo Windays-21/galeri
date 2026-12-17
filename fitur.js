@@ -79,16 +79,28 @@
   }
 
   // Bingkai kertas + tulisan nama event dan tanggal
-  function frameLayout(W, H) {
+  function frameLayout(W, H, hasLogo) {
     const p = Math.round(W * .06);
-    const capH = Math.round(Math.min(H * .16, W * .2));
-    return { p, capH, area: { x: p, y: p, w: W - 2 * p, h: H - p - capH } };
+    const capH = hasLogo ? Math.round(Math.min(H * .21, W * .27)) : Math.round(Math.min(H * .16, W * .2));
+    return { p, capH, logo: !!hasLogo, area: { x: p, y: p, w: W - 2 * p, h: H - p - capH } };
+  }
+  // Logo vendor (diatur di aplikasi, berlaku untuk semua event)
+  async function getLogo() {
+    const id = gSet().logo;
+    if (!id) return null;
+    try { return await loadImg(id, 600); } catch (e) { return null; }
   }
   function drawPaper(ctx, W, H) { ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H); }
-  function drawCaption(ctx, W, H, L) {
+  function drawCaption(ctx, W, H, L, logo) {
     const c = caption();
     const top = L.area.y + L.area.h;
-    const mid = top + L.capH * .48;
+    const mid = top + L.capH * (L.logo ? .36 : .48);
+    if (logo) {
+      const maxH = L.capH * .3, maxW = W * .32;
+      const sc = Math.min(maxH / logo.naturalHeight, maxW / logo.naturalWidth);
+      const lw = logo.naturalWidth * sc, lh = logo.naturalHeight * sc;
+      ctx.drawImage(logo, (W - lw) / 2, top + L.capH * .74 - lh / 2, lw, lh);
+    }
     const right = W - L.p;
     ctx.textBaseline = "middle";
     // Kanan: tanggal (dan lokasi kecil di bawahnya)
@@ -119,18 +131,21 @@
     const { w: W, h: H } = SIZES[size];
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const L = frameLayout(W, H);
+    const logo = await getLogo();
+    const L = frameLayout(W, H, logo);
+    const im = id ? (opts.img || await loadImg(id, 1600)) : null;
     drawPaper(ctx, W, H);
     ctx.fillStyle = HOLE; ctx.fillRect(L.area.x, L.area.y, L.area.w, L.area.h);
-    if (id) { const im = opts.img || await loadImg(id, 1600); drawCover(ctx, im, L.area.x, L.area.y, L.area.w, L.area.h, opts.zoom || 1); }
-    drawCaption(ctx, W, H, L);
+    if (im) drawCover(ctx, im, L.area.x, L.area.y, L.area.w, L.area.h, opts.zoom || 1);
+    drawCaption(ctx, W, H, L, logo);
   }
 
   async function renderCollage(canvas, size, tplKey, ids) {
     const { w: W, h: H } = SIZES[size];
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const L = frameLayout(W, H);
+    const logo = await getLogo();
+    const L = frameLayout(W, H, logo);
     const tpl = TEMPLATES[tplKey];
     const g = Math.round(W * .014);
     drawPaper(ctx, W, H);
@@ -143,7 +158,7 @@
       if (imgs[i]) drawCover(ctx, imgs[i], x, y, w, h);
       else { ctx.fillStyle = MUTED; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `500 ${Math.round(W * .03)}px Montserrat, sans-serif`; ctx.fillText(String(i + 1), x + w / 2, y + h / 2); }
     });
-    drawCaption(ctx, W, H, L);
+    drawCaption(ctx, W, H, L, logo);
   }
 
   /* ---------- Simpan / bagikan hasil ---------- */
@@ -181,7 +196,8 @@
     const { w: W, h: H } = SIZES[size];
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
-    const L = frameLayout(W, H);
+    const logo = await getLogo();
+    const L = frameLayout(W, H, logo);
     onProgress("Menyiapkan foto…");
     const imgs = [];
     for (let i = 0; i < ids.length; i++) { imgs.push(await loadImg(ids[i], 1600)); onProgress(`Menyiapkan foto ${i + 1}/${ids.length}…`); }
@@ -216,7 +232,7 @@
           ctx.globalAlpha = 1;
         }
       }
-      drawCaption(ctx, W, H, L);
+      drawCaption(ctx, W, H, L, logo);
     };
 
     drawAt(0);

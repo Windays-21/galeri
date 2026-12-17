@@ -98,6 +98,8 @@
   .lb .dl { display:inline-block; padding:12px 26px; font-size:12px; letter-spacing:.2em; text-transform:uppercase; text-decoration:none; color:var(--bg); background:var(--ink); }
   .lb .tip { text-align:center; font-size:11px; color:var(--muted); padding-bottom:4px; }
 
+  footer img { display:block; max-width:160px; max-height:64px; margin:0 auto 14px; object-fit:contain; }
+  body.t-noir footer img { filter:none; }
   footer { text-align:center; padding:10px 0 40px; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
 </style>
 </head>
@@ -124,7 +126,7 @@
 
 <p class="desc" id="desc" hidden></p>
 <section class="gallery"><div id="photos"></div></section>
-<footer>Galeri oleh Kilasfoto</footer>
+<footer><img id="vLogo" alt="" hidden><div>Galeri oleh Kilasfoto</div></footer>
 
 <div class="lb" id="lb">
   <div class="top"><span id="lbCount"></span><button id="lbClose">Tutup ✕</button></div>
@@ -170,6 +172,8 @@ function applySettings(name, raw) {
   document.title = title;
   document.body.className = "t-" + (settings.theme || "ivory");
   $("bTitle").textContent = title;
+  const lg = $("vLogo");
+  if (settings.logo) { const src = `https://lh3.googleusercontent.com/d/${settings.logo}=w400`; if (lg.dataset.src !== src) { lg.src = src; lg.dataset.src = src; } lg.hidden = false; } else lg.hidden = true;
   if (settings.desc) { $("desc").textContent = settings.desc; $("desc").hidden = false; } else { $("desc").hidden = true; }
 
   if (settings.cover) {
@@ -294,6 +298,6 @@ async function init() {
 }
 init();
 </script>
-<script src="fitur.js?v=2"></script>
+<script src="fitur.js?v=3"></script>
 </body>
 </html>
