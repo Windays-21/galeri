@@ -1,9 +1,9 @@
 {
- "version": "0.9.0",
- "versionCode": 16,
- "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.0",
- "updated": "17 Des 2026",
- "size": "2.4 MB",
- "notes": "• Versi resmi dengan tanda tangan baru.\n• PENTING (sekali ini saja): hapus/uninstall Kilasfoto versi lama dulu setelah semua foto ter-upload, lalu install versi ini. Event & pengaturan bisa diambil lagi lewat Ganti Event.",
+ "version": "0.9.1",
+ "versionCode": 17,
+ "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.1",
+ "updated": "18 Des 2026",
+ "size": "2.5 MB",
+ "notes": "• Pilih event lebih jelas: tiap event berupa tombol, event aktif ditandai\n• Pratinjau template pakai contoh foto (lanskap & portret)\n• Perbaikan tampilan Atur Album\n\nDari v0.9.0 cukup install menimpa.",
  "required": false
 }
