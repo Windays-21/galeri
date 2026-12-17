@@ -35,6 +35,17 @@ h1 i{color:var(--acc)}
 .price .n small{font-size:16px;color:var(--mute);font-weight:300}
 .price ul{list-style:none;color:var(--mute);margin-top:10px}
 .price li:before{content:"✓  ";color:var(--acc)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ctas .cta{margin-top:0}
+.cta.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+.ver{margin-top:12px;font-size:13px;color:var(--mute)}
+.how{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;margin-bottom:50px}
+.how h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:30px;margin-bottom:10px}
+.how ol{padding-left:20px;color:var(--mute)}
+.how li{margin:10px 0}
+.how b{color:var(--text);font-weight:500}
+.how .note{margin-top:14px;font-size:14px;color:var(--mute)}
+.price b{color:var(--text);font-weight:500}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
 </style>
 </head>
@@ -46,7 +57,11 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);fo
   <div class="kick">Moment to go untuk fotografer</div>
   <h1>Momen, <i>sekilas</i> jadi.</h1>
   <p class="lead">Kilasfoto adalah aplikasi Android untuk fotografer acara. Colok kamera ke HP pakai kabel, setiap foto otomatis masuk ke Google Drive kamu, dan tamu tinggal scan QR untuk melihat serta mengunduh fotonya dalam hitungan detik.</p>
-  <a class="cta" href="mailto:kilasfoto.app@gmail.com?subject=Coba%20gratis%20Kilasfoto">Coba gratis sebulan</a>
+  <div class="ctas">
+    <a class="cta" id="dl" href="/download/Kilasfoto.apk">Download APK — gratis 14 hari</a>
+    <a class="cta ghost" href="#harga">Lihat harga</a>
+  </div>
+  <p class="ver" id="ver">Android 7 ke atas · Canon &amp; Nikon</p>
 </section>
 
 <section class="steps">
@@ -56,20 +71,41 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);fo
   <div class="step"><span>4</span><h3>Tamu scan QR</h3><p>Galeri cantik, foto terbaru paling atas, bisa langsung diunduh.</p></div>
 </section>
 
-<section class="price">
+<section class="price" id="harga">
   <h2>Harga</h2>
   <div class="n">Rp59.000 <small>/ bulan</small></div>
   <ul>
+    <li><b>Gratis 14 hari</b> untuk setiap akun baru — tanpa kartu, tanpa daftar</li>
+    <li>1 langganan bisa dipakai di beberapa HP sekaligus (1 akun Google)</li>
     <li>Event dan foto tanpa batas (sesuai kapasitas Google Drive kamu)</li>
-    <li>Tema galeri, sampul album, dan template foto</li>
-    <li>Gratis 1 bulan untuk vendor uji coba</li>
+    <li>Tema galeri, sampul album, template foto & logo vendor</li>
+    <li>Galeri tamu: kolase, polaroid, video HD & cari foto pakai AI</li>
   </ul>
+</section>
+
+<section class="how">
+  <h2>Cara mulai &amp; berlangganan</h2>
+  <ol>
+    <li><b>Download APK</b> di atas, install di HP Android (izinkan "instal dari sumber tidak dikenal").</li>
+    <li><b>Login Google</b> di aplikasi. Masa gratis 14 hari langsung aktif otomatis.</li>
+    <li><b>Mau lanjut setelah 14 hari?</b> Kirim email ke <a href="mailto:halo@kilasfoto.com?subject=Langganan%20Kilasfoto">halo@kilasfoto.com</a> dengan menyebut <b>email Google</b> yang dipakai login. Kami balas dengan cara pembayaran.</li>
+    <li>Setelah pembayaran diterima, langganan aktif (maks. 1×24 jam). Buka aplikasi → tekan baris <b>Paket</b> → <b>Cek ulang</b>.</li>
+  </ol>
+  <p class="note">Sudah pakai versi lama? Download lagi di atas dan install menimpa versi lama — foto &amp; pengaturan tetap aman.</p>
 </section>
 
 <footer>
   <div>© 2026 Kilasfoto · oleh Windays Pictures, Banjarbaru, Kalimantan Selatan</div>
-  <div><a href="/privacy.html">Kebijakan Privasi</a> · <a href="mailto:kilasfoto.app@gmail.com">kilasfoto.app@gmail.com</a></div>
+  <div><a href="/privacy.html">Kebijakan Privasi</a> · <a href="mailto:halo@kilasfoto.com">halo@kilasfoto.com</a></div>
 </footer>
 </div>
+<script>
+// Versi terbaru dibaca dari app.json (diperbarui setiap ada APK baru)
+fetch("/app.json", { cache: "no-store" }).then(r => r.json()).then(a => {
+  const d = document.getElementById("dl");
+  d.href = a.apk; d.textContent = `Download APK v${a.version} — gratis 14 hari`;
+  document.getElementById("ver").textContent = `Versi ${a.version} · diperbarui ${a.updated} · ${a.size} · Android 7 ke atas · Canon & Nikon`;
+}).catch(() => {});
+</script>
 </body>
 </html>
