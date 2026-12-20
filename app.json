@@ -1,9 +1,9 @@
 {
- "version": "0.9.1",
- "versionCode": 17,
- "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.1",
- "updated": "18 Des 2026",
+ "version": "0.9.3",
+ "versionCode": 19,
+ "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.3",
+ "updated": "20 Des 2026",
  "size": "2.5 MB",
- "notes": "• Pilih event lebih jelas: tiap event berupa tombol, event aktif ditandai\n• Pratinjau template pakai contoh foto (lanskap & portret)\n• Perbaikan tampilan Atur Album\n\nDari v0.9.0 cukup install menimpa.",
+ "notes": "• Foto yang tertinggal di kartu kamera (mis. saat HP mati) terdeteksi otomatis & bisa diambil + di-upload lengkap dengan template\n• Hapus foto dari aplikasi, ikut terhapus di galeri tamu\n• Simpan & bagikan gambar QR siap cetak",
  "required": false
 }
