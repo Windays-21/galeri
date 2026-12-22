@@ -46,6 +46,13 @@ h1 i{color:var(--acc)}
 .how b{color:var(--text);font-weight:500}
 .how .note{margin-top:14px;font-size:14px;color:var(--mute)}
 .price b{color:var(--text);font-weight:500}
+.pay{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+.pay .qr{background:#fff;border-radius:16px;padding:10px;width:220px}
+.pay .qr img{width:100%;display:block}
+.pay h3{font-weight:500;font-size:19px;margin-bottom:6px}
+.pay p{color:var(--mute);font-size:15px;margin:6px 0}
+.wa{background:#25D366!important}
+@media(max-width:620px){.pay{grid-template-columns:1fr;justify-items:center;text-align:center}.pay .ctas{justify-content:center}}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between}
 </style>
 </head>
@@ -81,6 +88,19 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);fo
     <li>Tema galeri, sampul album, template foto & logo vendor</li>
     <li>Galeri tamu: kolase, polaroid, video HD & cari foto pakai AI</li>
   </ul>
+  <div class="pay" id="bayar">
+    <div class="qr"><img src="/img/qris-59000.png" alt="QRIS Rp59.000"></div>
+    <div>
+      <h3>Bayar langganan (Rp59.000 / 30 hari)</h3>
+      <p>Scan QRIS ini dari DANA, GoPay, OVO, ShopeePay atau m-banking — nominal <b>Rp59.000</b> otomatis terisi. Nama penerima: <b>Studio Langit Teduh</b> (bagian dari Windays Pictures, pengelola Kilasfoto).</p>
+      <p>Buka halaman ini dari HP? Simpan gambar QRIS, lalu di aplikasi pembayaran pilih <b>scan dari galeri</b>.</p>
+      <p>Setelah bayar, kirim <b>bukti bayar + email Google</b> yang dipakai login lewat WhatsApp. Langganan diaktifkan maks. 1×24 jam.</p>
+      <div class="ctas">
+        <a class="cta wa" href="https://wa.me/6285971703247?text=Halo%20Kilasfoto%2C%20saya%20sudah%20bayar%20langganan%20Rp59.000.%0AEmail%20Google%20saya%3A%20%0A(bukti%20bayar%20terlampir)" target="_blank" rel="noopener">Konfirmasi via WhatsApp</a>
+        <a class="cta ghost" href="/img/qris-59000.png" download="QRIS-Kilasfoto-59000.png">Simpan gambar QRIS</a>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="how">
@@ -88,7 +108,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);fo
   <ol>
     <li><b>Download APK</b> di atas, install di HP Android (izinkan "instal dari sumber tidak dikenal").</li>
     <li><b>Login Google</b> di aplikasi. Masa gratis 14 hari langsung aktif otomatis.</li>
-    <li><b>Mau lanjut setelah 14 hari?</b> Kirim email ke <a href="mailto:halo@kilasfoto.com?subject=Langganan%20Kilasfoto">halo@kilasfoto.com</a> dengan menyebut <b>email Google</b> yang dipakai login. Kami balas dengan cara pembayaran.</li>
+    <li><b>Mau lanjut setelah 14 hari?</b> Bayar Rp59.000 lewat <a href="#bayar">QRIS di atas</a>, lalu kirim bukti bayar + <b>email Google</b> yang dipakai login ke <a href="https://wa.me/6285971703247" target="_blank" rel="noopener">WhatsApp 0859-7170-3247</a>.</li>
     <li>Setelah pembayaran diterima, langganan aktif (maks. 1×24 jam). Buka aplikasi → tekan baris <b>Paket</b> → <b>Cek ulang</b>.</li>
   </ol>
   <p class="note">Sudah pakai versi sebelum 0.9? Pastikan semua foto sudah ter-upload, <b>hapus aplikasi lama</b>, lalu install versi ini dan login dengan akun yang sama. Event &amp; pengaturan bisa diambil lagi lewat <b>Ganti Event</b>. Setelah ini, update berikutnya cukup install menimpa.</p>
@@ -96,7 +116,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);fo
 
 <footer>
   <div>© 2026 Kilasfoto · oleh Windays Pictures, Banjarbaru, Kalimantan Selatan</div>
-  <div><a href="/privacy.html">Kebijakan Privasi</a> · <a href="mailto:halo@kilasfoto.com">halo@kilasfoto.com</a></div>
+  <div><a href="/privacy.html">Kebijakan Privasi</a> · <a href="https://wa.me/6285971703247">WhatsApp</a> · <a href="mailto:halo@kilasfoto.com">halo@kilasfoto.com</a></div>
 </footer>
 </div>
 <script>
