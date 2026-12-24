@@ -1,0 +1,69 @@
+{
+ "updated": "2026-12-24",
+ "parts": [
+  {
+   "n": 1,
+   "title": "Install & login",
+   "dur": "0:26",
+   "video": "part1.mp4",
+   "thumb": "part1.jpg",
+   "desc": "Download APK, izinkan instal, login Google"
+  },
+  {
+   "n": 2,
+   "title": "Colok kamera",
+   "dur": "0:30",
+   "video": "part2.mp4",
+   "thumb": "part2.jpg",
+   "desc": "Setelan kamera, kabel USB, mulai jepret"
+  },
+  {
+   "n": 3,
+   "title": "Event & template",
+   "dur": "0:28",
+   "video": "part3.mp4",
+   "thumb": "part3.jpg",
+   "desc": "Buat event, sampul, tema & template foto"
+  },
+  {
+   "n": 4,
+   "title": "QR untuk tamu",
+   "dur": "0:25",
+   "video": "part4.mp4",
+   "thumb": "part4.jpg",
+   "desc": "Tampilkan, simpan & cetak QR"
+  },
+  {
+   "n": 5,
+   "title": "Beberapa HP sekaligus",
+   "dur": "0:27",
+   "video": "part5.mp4",
+   "thumb": "part5.jpg",
+   "desc": "1 akun di beberapa HP, pilih event yang sama"
+  },
+  {
+   "n": 6,
+   "title": "Foto tertinggal, gagal & hapus",
+   "dur": "0:32",
+   "video": "part6.mp4",
+   "thumb": "part6.jpg",
+   "desc": "Ambil foto dari kartu, upload ulang, hapus foto"
+  },
+  {
+   "n": 7,
+   "title": "Logo vendor & galeri tamu",
+   "dur": "0:27",
+   "video": "part7.mp4",
+   "thumb": "part7.jpg",
+   "desc": "Logo, kolase, polaroid, video & Cari Foto Saya"
+  },
+  {
+   "n": 8,
+   "title": "Langganan & akun",
+   "dur": "0:30",
+   "video": "part8.mp4",
+   "thumb": "part8.jpg",
+   "desc": "Bayar QRIS, konfirmasi WA, ganti akun"
+  }
+ ]
+}
