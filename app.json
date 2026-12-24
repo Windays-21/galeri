@@ -1,9 +1,9 @@
 {
- "version": "0.9.3",
- "versionCode": 19,
- "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.3",
- "updated": "20 Des 2026",
+ "version": "0.9.7",
+ "versionCode": 23,
+ "apk": "https://galeri.kilasfoto.com/download/Kilasfoto.apk?v=0.9.7",
+ "updated": "24 Des 2026",
  "size": "2.5 MB",
- "notes": "• Foto yang tertinggal di kartu kamera (mis. saat HP mati) terdeteksi otomatis & bisa diambil + di-upload lengkap dengan template\n• Hapus foto dari aplikasi, ikut terhapus di galeri tamu\n• Simpan & bagikan gambar QR siap cetak",
+ "notes": "• Tab foto Terbaru, Gagal (bisa upload ulang) & Terupload\n• Foto gagal upload dicoba ulang otomatis\n• Tombol Akun: sambungkan ulang atau ganti akun\n• Tutorial video di dalam aplikasi\n• Update berikutnya cukup sekali ketuk dari aplikasi\n• Lisensi lifetime: beli sekali lewat lynk.id",
  "required": false
 }
